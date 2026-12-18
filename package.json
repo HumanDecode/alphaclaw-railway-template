@@ -11,7 +11,7 @@
     "dev:shell": "docker compose exec openclaw bash"
   },
   "dependencies": {
-    "@chrysb/alphaclaw": "git+https://github.com/HumanDecode/alphaclaw-decode.git#34452dabb4a54172e67ab48aed959b346f40e753"
+    "@chrysb/alphaclaw": "git+https://github.com/HumanDecode/alphaclaw-decode.git#96411329ad231ac3a84b26e59cc58a290290c022"
   },
   "engines": {
     "node": ">=24.22.1 <25"
