@@ -2,7 +2,7 @@
   "name": "openclaw-railway",
   "version": "2.0.0",
   "private": true,
-  "description": "OpenClaw on Railway \u2014 one-click deploy, powered by @chrysb/alphaclaw",
+  "description": "OpenClaw on Railway — one-click deploy, powered by @chrysb/alphaclaw",
   "scripts": {
     "dev": "docker compose up --build",
     "dev:stop": "docker compose down",
@@ -11,7 +11,7 @@
     "dev:shell": "docker compose exec openclaw bash"
   },
   "dependencies": {
-    "@chrysb/alphaclaw": "git+https://github.com/HumanDecode/alphaclaw-decode.git#74f4cacd39b340449eeec90290313ea6a78fdd2c"
+    "@chrysb/alphaclaw": "git+https://github.com/HumanDecode/alphaclaw-decode.git#34452dabb4a54172e67ab48aed959b346f40e753"
   },
   "engines": {
     "node": ">=24.22.1 <25"
