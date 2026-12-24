@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+import os,sys,json,sqlite3,pathlib,time
+assert os.environ['RAILWAY_SERVICE_ID']=='b07ee013-f0ce-4327-9338-a5238c6fa003' and os.environ['RAILWAY_ENVIRONMENT_ID']=='8fdba460-45c5-46f4-a103-57bcd981289a'
+root=pathlib.Path('/data/.openclaw')
+agents=json.loads((root/'openclaw.json').read_text())['agents']['entries']
+emails=['primary@example.invalid','backup@example.invalid']
+os.environ['ALPHACLAW_SUBSCRIPTION_ALLOWLIST']=json.dumps({a:emails for a in agents})
+profiles={'openai:preview-'+str(i):dict(type='oauth',provider='openai',email=v,access='not-a-token',refresh='not-a-token',accountId='fixture-'+str(i),expires=4102444800000) for i,v in enumerate(emails)}
+for a in agents:
+ assert a.replace('-','').isalnum()
+ d=root/'agents'/a/'agent';d.mkdir(parents=True,exist_ok=True)
+ with sqlite3.connect(d/'openclaw-agent.sqlite') as db:
+  for table,key,col in [('auth_profile_store','store_key','store_json'),('auth_profile_state','state_key','state_json')]:
+   db.execute(f'CREATE TABLE IF NOT EXISTS {table} ({key} TEXT PRIMARY KEY NOT NULL,{col} TEXT NOT NULL,updated_at INTEGER NOT NULL) STRICT')
+  old=db.execute('SELECT store_json FROM auth_profile_store WHERE store_key=?',('primary',)).fetchone()
+  assert not old or json.loads(old[0]).get('profiles',{}) in ({},profiles)
+  db.execute('INSERT OR REPLACE INTO auth_profile_store VALUES (?,?,?)',('primary',json.dumps(dict(version=1,profiles=profiles)),int(time.time()*1000)))
+os.execv('/app/node_modules/.bin/alphaclaw',['alphaclaw',*sys.argv[1:]])
