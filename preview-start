@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-import os,sys,json,sqlite3,pathlib,time
+import os,sys,json,sqlite3,pathlib,time,re
 if not (os.environ['RAILWAY_SERVICE_ID']=='b07ee013-f0ce-4327-9338-a5238c6fa003' and os.environ['RAILWAY_ENVIRONMENT_ID']=='8fdba460-45c5-46f4-a103-57bcd981289a'):
  raise SystemExit('wrong staging target')
 root=pathlib.Path('/data/.openclaw')
@@ -18,7 +18,9 @@ for a in agents:
   for table,key,col in [('auth_profile_store','store_key','store_json'),('auth_profile_state','state_key','state_json')]:
    db.execute(f'CREATE TABLE IF NOT EXISTS {table} ({key} TEXT PRIMARY KEY NOT NULL,{col} TEXT NOT NULL,updated_at INTEGER NOT NULL) STRICT')
   old=db.execute('SELECT store_json FROM auth_profile_store WHERE store_key=?',('primary',)).fetchone()
-  if old and json.loads(old[0]).get('profiles') == profiles: continue
+  cur=json.loads(old[0]).get('profiles',{}) if old else None
+  # Fixture intact; extra profiles allowed only if AlphaClaw's account wiring manages them.
+  if cur is not None and all(cur.get(k)==v for k,v in profiles.items()) and all(k in profiles or re.search(r':hdp-[0-9a-f]{8}-(sub|api)$',k) for k in cur): continue
   if done.exists(): raise SystemExit('staging fixture drift after migration')
   if old:
    backup=vault/(a+'.sqlite')
