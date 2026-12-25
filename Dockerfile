@@ -19,7 +19,3 @@ EXPOSE 3000
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["alphaclaw", "start"]
-
-# The staging service's unchanged seed guard invokes this launcher by name.
-COPY --chmod=755 preview-start /preview/bin/alphaclaw
-ENV PATH="/preview/bin:${PATH}"
