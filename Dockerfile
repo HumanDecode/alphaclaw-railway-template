@@ -1,4 +1,4 @@
-FROM node:24.22.1-slim
+FROM node:24.24.0-slim
 
 # Keep Git prepare/install behavior stable across the Node security update.
 RUN npm install --global npm@11.13.0
